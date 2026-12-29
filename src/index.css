@@ -2276,3 +2276,133 @@ body {
     grid-template-columns: 1fr;
   }
 }
+
+/* =====================================================
+   UX UPGRADE: IDENTITY HUD & FLOATING BOTTOM DOCK
+   ===================================================== */
+
+/* 1. Top-Left Identity Badge */
+.studio-hud-identity {
+  position: fixed;
+  top: 20px;
+  left: 20px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: rgba(13, 23, 18, 0.72);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(224, 182, 138, 0.28);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+  transition: opacity 220ms ease, transform 220ms ease;
+  pointer-events: auto;
+}
+
+.studio-hud-identity--hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-10px);
+}
+
+.studio-hud-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #4ade80;
+  box-shadow: 0 0 10px #4ade80;
+}
+
+.studio-hud-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.studio-hud-text strong {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #fffaf0;
+  letter-spacing: -0.01em;
+}
+
+.studio-hud-text span {
+  font: 500 10.5px ui-monospace, monospace;
+  color: #e0b68a;
+  letter-spacing: 0.04em;
+}
+
+/* 2. Floating Bottom Navigation Dock */
+.studio-bottom-dock {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 999px;
+  background: rgba(13, 23, 18, 0.78);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(245, 237, 223, 0.18);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
+  transition: opacity 220ms ease, transform 220ms ease;
+}
+
+.studio-bottom-dock--hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 16px);
+}
+
+.studio-dock-btn {
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #d8e5dd;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 160ms ease;
+}
+
+.studio-dock-btn:hover,
+.studio-dock-btn--active {
+  background: rgba(224, 182, 138, 0.18);
+  border-color: rgba(224, 182, 138, 0.45);
+  color: #fffaf0;
+}
+
+/* 3. Mobile Responsiveness */
+@media (max-width: 640px) {
+  .studio-hud-identity {
+    top: 14px;
+    left: 14px;
+    padding: 8px 13px;
+  }
+
+  .studio-bottom-dock {
+    bottom: 16px;
+    width: calc(100% - 28px);
+    max-width: 380px;
+    justify-content: space-between;
+    gap: 4px;
+  }
+
+  .studio-dock-btn {
+    padding: 9px 10px;
+    font-size: 12px;
+    flex: 1;
+    text-align: center;
+  }
+
+  /* Hide desktop keyboard hints on touchscreens */
+  .room-guide-copy span {
+    display: none;
+  }
+}

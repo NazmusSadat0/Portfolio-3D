@@ -10,23 +10,16 @@ import {
 
 import { Canvas, useThree } from "@react-three/fiber";
 
-import {
-  ACESFilmicToneMapping,
-  PCFShadowMap,
-} from "three";
+import { ACESFilmicToneMapping, PCFShadowMap } from "three";
 
-import CameraRig, {
-  EYE_POSITION,
-} from "../scene/CameraRig";
+import CameraRig, { EYE_POSITION } from "../scene/CameraRig";
 
 import RoomModel from "../scene/RoomModel";
 import RoomFinish from "../scene/RoomFinish";
 import RoomInteractions from "../scene/RoomInteractions";
 import GuestbookBoard from "../scene/GuestbookBoard";
 
-import RoomLabels, {
-  RoomLabelOverlay,
-} from "./RoomLabels";
+import RoomLabels, { RoomLabelOverlay } from "./RoomLabels";
 
 import RoomPreloader from "../components/RoomPreLoader.jsx";
 
@@ -61,10 +54,7 @@ class SceneErrorBoundary extends Component {
         <div className="fallback" role="alert">
           <div>
             <p>The room could not load.</p>
-            <p>
-              {this.state.error.message ||
-                String(this.state.error)}
-            </p>
+            <p>{this.state.error.message || String(this.state.error)}</p>
           </div>
         </div>
       );
@@ -110,6 +100,15 @@ export default function RoomExperience() {
     setSection(null);
   }, []);
 
+  useEffect(() => {
+    if (!section) return;
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") closeSection();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [section, closeSection]);
+
   return (
     <main
       className={[
@@ -147,16 +146,11 @@ export default function RoomExperience() {
             </div>
           }
         >
-          <color
-            attach="background"
-            args={["#e4e4dc"]}
-          />
+          <color attach="background" args={["#e4e4dc"]} />
 
           <ambientLight intensity={0.12} />
 
-          <hemisphereLight
-            args={["#e5eef1", "#6e5947", 0.55]}
-          />
+          <hemisphereLight args={["#e5eef1", "#6e5947", 0.55]} />
 
           <directionalLight
             position={[-1.8, 3.65, -1.5]}
@@ -232,6 +226,19 @@ export default function RoomExperience() {
           ‹
         </button>
 
+        <header
+          className={[
+            "studio-hud-identity",
+            section ? "studio-hud-identity--hidden" : "",
+          ].join(" ")}
+        >
+          <span className="studio-hud-dot" />
+          <div className="studio-hud-text">
+            <strong>Nazmus Sadat</strong>
+            <span>AI Automation &amp; Full-Stack</span>
+          </div>
+        </header>
+
         <button
           type="button"
           className="room-nav-arrow room-nav-arrow--right"
@@ -273,23 +280,38 @@ export default function RoomExperience() {
 
         {section && (
           <Suspense fallback={null}>
-            <RoomSections
-              section={section}
-              onClose={closeSection}
-            />
+            <RoomSections section={section} onClose={closeSection} />
           </Suspense>
         )}
 
         <nav
-          className="room-keyboard-nav"
+          className={[
+            "studio-bottom-dock",
+            section ? "studio-bottom-dock--hidden" : "",
+          ].join(" ")}
           aria-label="Portfolio sections"
         >
-          {["projects", "about", "contact", "guestbook"].map((id) => (
+          {[
+            { id: "projects", label: "Projects" },
+            { id: "about", label: "About" },
+            { id: "contact", label: "Contact" },
+            { id: "guestbook", label: "Guestbook" },
+          ].map((item) => (
             <button
-              key={id}
-              onClick={() => setSection(id)}
+              key={item.id}
+              type="button"
+              className={[
+                "studio-dock-btn",
+                hovered === item.id ? "studio-dock-btn--active" : "",
+              ].join(" ")}
+              onClick={() => {
+                handleInteract();
+                setSection(item.id);
+              }}
+              onMouseEnter={() => setHovered(item.id)}
+              onMouseLeave={() => setHovered(null)}
             >
-              {id === "about" ? "About me" : id}
+              {item.label}
             </button>
           ))}
         </nav>
