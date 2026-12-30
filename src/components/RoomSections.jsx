@@ -4,6 +4,41 @@ import sadatImg from "../assets/Sadat.jpeg";
 // PASTE YOUR DEPLOYED GOOGLE APPS SCRIPT URL HERE:
 const GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycbwxiOk4ab3xeSIqsMYo6O20OK7jipUdhVQuVgMKtGD79QUKSODxL27oo6xDqO1gaii-Zw/exec";
 
+let cachedReviews = null;
+let reviewsFetchPromise = null;
+
+export function prefetchGuestbookReviews() {
+  if (cachedReviews !== null) {
+    return Promise.resolve(cachedReviews);
+  }
+  if (reviewsFetchPromise) {
+    return reviewsFetchPromise;
+  }
+  if (
+    !GOOGLE_SHEET_URL.startsWith("http") ||
+    GOOGLE_SHEET_URL.includes("YOUR_SCRIPT_ID")
+  ) {
+    cachedReviews = [];
+    return Promise.resolve(cachedReviews);
+  }
+
+  reviewsFetchPromise = fetch(GOOGLE_SHEET_URL)
+    .then((res) => res.json())
+    .then((data) => {
+      cachedReviews = Array.isArray(data) ? data : [];
+      return cachedReviews;
+    })
+    .catch((err) => {
+      console.error("Failed to load reviews:", err);
+      return null;
+    })
+    .finally(() => {
+      reviewsFetchPromise = null;
+    });
+
+  return reviewsFetchPromise;
+}
+
 const projects = [
   {
     title: "KUET Empty Room",
@@ -101,27 +136,29 @@ export default function RoomSections({ section, onClose }) {
 }
 
 function GuestbookFullPage() {
-  const [reviews, setReviews] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [reviews, setReviews] = useState(() => cachedReviews ?? []);
+  const [isLoading, setIsLoading] = useState(() => cachedReviews === null);
   const [form, setForm] = useState({ name: "", rating: 5, message: "" });
   const [status, setStatus] = useState("idle");
 
   useEffect(() => {
-    if (!GOOGLE_SHEET_URL.startsWith("http") || GOOGLE_SHEET_URL.includes("YOUR_SCRIPT_ID")) {
-      setLoading(false);
+    if (cachedReviews !== null) {
       return;
     }
 
-    fetch(GOOGLE_SHEET_URL)
-      .then((res) => res.json())
-      .then((data) => {
-        setReviews(Array.isArray(data) ? data : []);
-        setLoading(false);
-      })
-      .catch((err) => {
-        console.error("Failed to load reviews:", err);
-        setLoading(false);
-      });
+    let active = true;
+
+    prefetchGuestbookReviews().then((data) => {
+      if (!active) return;
+      if (data !== null) {
+        setReviews(data);
+      }
+      setIsLoading(false);
+    });
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   async function handleSubmit(e) {
@@ -137,13 +174,16 @@ function GuestbookFullPage() {
         body: JSON.stringify(form),
       });
 
-      setReviews((prev) => [
-        {
-          ...form,
-          date: new Date().toLocaleDateString(),
-        },
-        ...prev,
-      ]);
+      const newEntry = {
+        ...form,
+        date: new Date().toLocaleDateString(),
+      };
+
+      setReviews((prev) => {
+        const updated = [newEntry, ...prev];
+        cachedReviews = updated;
+        return updated;
+      });
 
       setForm({ name: "", rating: 5, message: "" });
       setStatus("success");
@@ -153,6 +193,8 @@ function GuestbookFullPage() {
     }
   }
 
+  const showSkeleton = isLoading && cachedReviews === null;
+
   const averageRating = reviews.length
     ? (reviews.reduce((acc, r) => acc + (r.rating || 5), 0) / reviews.length).toFixed(1)
     : "5.0";
@@ -161,13 +203,27 @@ function GuestbookFullPage() {
     <div className="guestbook-fullscreen-layout">
       {/* Left Column: Form & Stats */}
       <div className="guestbook-sidebar">
-        <div className="guestbook-rating-summary">
-          <div className="summary-score">{averageRating}</div>
-          <div className="summary-meta">
-            <div className="summary-stars">★★★★★</div>
-            <span>Based on {reviews.length} community notes</span>
+        {showSkeleton ? (
+          <div
+            className="guestbook-rating-summary"
+            aria-busy="true"
+            aria-label="Loading rating summary"
+          >
+            <div className="gb-skeleton gb-skeleton--score" />
+            <div className="summary-meta gb-skeleton-meta">
+              <div className="gb-skeleton gb-skeleton--stars" />
+              <div className="gb-skeleton gb-skeleton--caption" />
+            </div>
           </div>
-        </div>
+        ) : (
+          <div className="guestbook-rating-summary">
+            <div className="summary-score">{averageRating}</div>
+            <div className="summary-meta">
+              <div className="summary-stars">★★★★★</div>
+              <span>Based on {reviews.length} community notes</span>
+            </div>
+          </div>
+        )}
 
         <form className="guestbook-form-card" onSubmit={handleSubmit}>
           <h3>Sign the Guestbook</h3>
@@ -234,10 +290,38 @@ function GuestbookFullPage() {
 
       {/* Right Column: Wall of Reviews */}
       <div className="guestbook-wall">
-        <h2>Recent Reviews ({reviews.length})</h2>
+        <h2>
+          {showSkeleton ? (
+            <span className="gb-wall-heading-loading">
+              Recent Reviews
+              <span className="gb-skeleton gb-skeleton--pill" aria-hidden="true" />
+            </span>
+          ) : (
+            `Recent Reviews (${reviews.length})`
+          )}
+        </h2>
 
-        {loading ? (
-          <div className="guestbook-loading">Fetching reviews from Google Sheets...</div>
+        {showSkeleton ? (
+          <div
+            className="guestbook-feed-grid"
+            aria-busy="true"
+            aria-label="Loading recent reviews"
+          >
+            {[0, 1, 2].map((placeholder) => (
+              <div
+                className="guestbook-review-card guestbook-skeleton-card"
+                key={placeholder}
+              >
+                <div className="card-top">
+                  <div className="gb-skeleton gb-skeleton--author" />
+                  <div className="gb-skeleton gb-skeleton--stars-sm" />
+                </div>
+                <div className="gb-skeleton gb-skeleton--line" />
+                <div className="gb-skeleton gb-skeleton--line gb-skeleton--line-short" />
+                <div className="gb-skeleton gb-skeleton--date" />
+              </div>
+            ))}
+          </div>
         ) : reviews.length === 0 ? (
           <div className="guestbook-empty">
             <p>No reviews yet. Be the first to leave a review!</p>
@@ -989,7 +1073,7 @@ const LAB_PIPELINE = [
     title: "Nazmus's 3D Interactive Studio",
     category: "WebGL & Spatial UI",
     progress: 100,
-    status: "LIVE ON NAZMUSSADAT.COM",
+    status: "LIVE",
     desc: "Custom 3D isometric developer room built with React Three Fiber, ACES Filmic lighting, sonar HUD projections, and Google Apps Script serverless telemetry.",
     stack: ["Three.js", "React Three Fiber", "Vite", "Apps Script"],
     link: "https://github.com/NazmusSadat0/Projects/tree/master/nazmus-portfolio",
@@ -999,7 +1083,7 @@ const LAB_PIPELINE = [
     title: "Campus Lost & Found Intelligence",
     category: "Core C & Memory Systems",
     progress: 90,
-    status: "CODEBASE COMPLETE",
+    status: "COMPLETE",
     desc: "Modular C-based intelligence system utilizing dynamic memory allocation, custom file persistence (items.txt), and fast keyword matching for campus item recovery.",
     stack: ["C Language", "Dynamic Memory", "File I/O", "Modular CLI"],
     link: "https://github.com/NazmusSadat0/Campus-Lost-And-Found-Intelligence-System",
@@ -1009,7 +1093,7 @@ const LAB_PIPELINE = [
     title: "Fillara AI — Autonomous RAG & CSE Portal",
     category: "AI Automation & Next.js",
     progress: 72,
-    status: "IN ACTIVE DEVELOPMENT",
+    status: "IN STAGING",
     desc: "Next-gen department notice & CT rescheduling portal paired with autonomous n8n + RAG workflows for instant student and client notifications.",
     stack: ["Next.js", "n8n Agents", "RAG Pipeline", "Supabase"],
     link: "",

@@ -125,6 +125,17 @@ export default function RoomLabels({ elements }) {
       element.style.visibility = visible ? "visible" : "hidden";
 
       if (visible) {
+        const isCompact = size.width <= 640;
+        const anchorHeight = isCompact ? 76 : 84;
+        const cardLeft = clampedX - halfWidth;
+        const cardTop = clampedY - anchorHeight;
+        const inHudZone =
+          (clampedX < 220 && clampedY < 90) ||
+          (cardLeft < (isCompact ? 195 : 220) &&
+            cardTop < (isCompact ? 62 : 90));
+
+        element.style.opacity = inHudZone ? "0" : "1";
+        element.style.pointerEvents = inHudZone ? "none" : "";
         element.style.transform = `translate3d(${clampedX.toFixed(1)}px, ${clampedY.toFixed(1)}px, 0) translate(-50%, -100%)`;
       }
     });

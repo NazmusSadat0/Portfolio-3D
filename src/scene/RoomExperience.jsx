@@ -96,6 +96,13 @@ export default function RoomExperience() {
     setReady(true);
   }, []);
 
+  useEffect(() => {
+    if (!ready) return;
+    import("../components/RoomSections.jsx").then((mod) => {
+      mod.prefetchGuestbookReviews?.();
+    });
+  }, [ready]);
+
   const closeSection = useCallback(() => {
     setSection(null);
   }, []);
@@ -287,7 +294,7 @@ export default function RoomExperience() {
         <nav
           className={[
             "studio-bottom-dock",
-            section ? "studio-bottom-dock--hidden" : "",
+            !ready || section ? "studio-bottom-dock--hidden" : "",
           ].join(" ")}
           aria-label="Portfolio sections"
         >

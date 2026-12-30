@@ -71,6 +71,11 @@ body {
   align-items: center;
   visibility: hidden;
   will-change: transform;
+  transition: opacity 180ms ease;
+}
+
+.room-label-anchor[style*="pointer-events: none"] .unique-marker-card {
+  pointer-events: none;
 }
 
 /* Labels arrive after the scene begins appearing. */
@@ -369,31 +374,45 @@ body {
 
 /* Header */
 .portfolio-fullscreen-header {
+  position: sticky;
+  top: 16px;
+  z-index: 50;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 24px;
-  padding-bottom: 28px;
-  border-bottom: 1px solid rgba(245, 237, 223, 0.16);
+  padding: 18px 24px;
+  border: 1px solid rgba(245, 237, 223, 0.16);
+  border-radius: 20px;
+  background: rgba(14, 25, 20, 0.84);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
   margin-bottom: 40px;
 }
 
 .portfolio-header-brand h1 {
-  margin: 8px 0 0;
-  font-size: clamp(32px, 5vw, 48px);
+  margin: 6px 0 0;
+  font-size: clamp(24px, 4vw, 40px);
   font-weight: 500;
   letter-spacing: -0.04em;
   color: #fffaf0;
 }
 
 .portfolio-fullscreen-close {
+  position: sticky;
+  top: 16px;
+  z-index: 50;
+  flex-shrink: 0;
   display: inline-flex;
   align-items: center;
   gap: 10px;
   padding: 10px 22px;
   border: 1px solid rgba(245, 237, 223, 0.28);
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(13, 23, 18, 0.78);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   color: #f7f3ea;
   font-size: 14px;
   font-weight: 500;
@@ -766,6 +785,101 @@ body {
   text-align: center;
   color: #9db2a5;
   font-size: 14px;
+}
+
+/* Guestbook Pulsing Skeleton Placeholders */
+.gb-skeleton {
+  border-radius: 8px;
+  background: linear-gradient(
+    90deg,
+    rgba(245, 237, 223, 0.08) 0%,
+    rgba(224, 182, 138, 0.18) 50%,
+    rgba(245, 237, 223, 0.08) 100%
+  );
+  background-size: 200% 100%;
+  animation: gb-skeleton-pulse 1.5s ease-in-out infinite;
+}
+
+.gb-skeleton-meta {
+  flex: 1;
+  gap: 8px;
+}
+
+.gb-skeleton--score {
+  width: 58px;
+  height: 42px;
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+
+.gb-skeleton--stars {
+  width: 96px;
+  height: 14px;
+}
+
+.gb-skeleton--caption {
+  width: 160px;
+  height: 12px;
+}
+
+.gb-wall-heading-loading {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.gb-skeleton--pill {
+  display: inline-block;
+  width: 38px;
+  height: 22px;
+  border-radius: 999px;
+}
+
+.guestbook-skeleton-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.guestbook-skeleton-card .card-top {
+  margin-bottom: 2px;
+}
+
+.gb-skeleton--author {
+  width: 128px;
+  height: 15px;
+}
+
+.gb-skeleton--stars-sm {
+  width: 74px;
+  height: 13px;
+}
+
+.gb-skeleton--line {
+  width: 100%;
+  height: 13px;
+}
+
+.gb-skeleton--line-short {
+  width: 72%;
+}
+
+.gb-skeleton--date {
+  width: 84px;
+  height: 11px;
+  margin-top: 2px;
+}
+
+@keyframes gb-skeleton-pulse {
+  0%,
+  100% {
+    opacity: 0.5;
+    background-position: 0% 50%;
+  }
+  50% {
+    opacity: 1;
+    background-position: 100% 50%;
+  }
 }
 
 @keyframes fullscreen-fade-in {
@@ -1290,7 +1404,7 @@ body {
 .room-guide {
   position: fixed;
   left: 50%;
-  bottom: max(32px, env(safe-area-inset-bottom));
+  bottom: max(86px, calc(env(safe-area-inset-bottom) + 74px));
   transform: translate(-50%, 24px);
   z-index: 35;
 
@@ -2032,6 +2146,25 @@ body {
   gap: 8px;
 }
 
+.tech-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(245, 237, 223, 0.16);
+  font: 600 11.5px ui-monospace, monospace;
+  color: #d9e6de;
+}
+
+.tech-badge-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #4ade80;
+}
+
 .flagship-actions {
   display: flex;
   flex-wrap: wrap;
@@ -2181,6 +2314,8 @@ body {
   background: rgba(224, 182, 138, 0.15);
   color: #e0b68a;
   border: 1px solid rgba(224, 182, 138, 0.35);
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .lab-status-pill--live {
@@ -2286,7 +2421,7 @@ body {
   position: fixed;
   top: 20px;
   left: 20px;
-  z-index: 30;
+  z-index: 40;
   display: flex;
   align-items: center;
   gap: 12px;
